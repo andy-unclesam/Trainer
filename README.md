@@ -9,7 +9,7 @@ Interaktive Trainer aus dem eigenen Unterrichtsmaterial – für Mathematik, Lat
 | `index.html` | der Beitrag mit Anleitung |
 | `baukasten/` | der Baukasten: Trainer-Code einfügen, Selbsttest, als Datei speichern (läuft vollständig im Browser) |
 | `beispiel/` | Beispiel-Trainer Mathematik (Gleichungen mit Platzhalter, Brüche kürzen) |
-| `beispiele/` | weitere Trainer: Rechenstrich, Gleichungs-Blitz, Text-Term-Zerleger, Satzbaukasten, Primfaktorzerlegung, Latein Satzglieder, Latein Deklinationen |
+| `beispiele/` | weitere Trainer: Rechenstrich, Gleichungs-Blitz, Text-Term-Zerleger, Satzbaukasten, Primfaktorzerlegung, Operatoren verstehen, Latein Satzglieder, Latein Deklinationen |
 | `bilder/` | Abbildungen zum Beitrag |
 | `material/Trainer_Paket.zip` | Instruktionen, Skill `trainer`, drei Wissensdateien, Chatstarter, Bild, Anleitung, Baukasten und zwei Beispiele zum Herunterladen |
 

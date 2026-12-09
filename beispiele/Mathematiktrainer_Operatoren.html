@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mathematiktrainer – Operatoren verstehen</title>
+<style>
+:root{--ink:#1f2937;--grau:#64748b;--rand:#cbd5e1;--soft:#f1f5f9;--blau:#1d4ed8;--blau-bg:#dbeafe;--gruen:#15803d;--gruen-bg:#dcfce7;--rot:#b91c1c;--gelb:#fef3c7;--bg:#f8fafc;--karte:#fff;--fs:22px}
+body.tafel{--ink:#f8fafc;--grau:#cbd5e1;--rand:#475569;--soft:#334155;--blau:#93c5fd;--blau-bg:#1e3a8a;--gruen:#86efac;--gruen-bg:#14532d;--gelb:#713f12;--bg:#1e293b;--karte:#273449}
+*{box-sizing:border-box}
+html{font-size:var(--fs)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.45;font-variant-numeric:lining-nums tabular-nums}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:.4rem .8rem;align-items:center;padding:.45rem .8rem;background:var(--karte);border-bottom:2px solid var(--rand)}
+header h1{font-size:1rem;margin:0 .6rem 0 0}
+@media (max-width:600px){header h1{font-size:.85rem} .ctrl{margin-left:0}}
+nav.reiter{display:flex;gap:.3rem;flex-wrap:wrap}
+.ctrl{display:flex;gap:.3rem;margin-left:auto;flex-wrap:wrap}
+button,.btn{font:inherit;font-size:.75rem;font-weight:700;min-height:2.2rem;min-width:2.2rem;padding:.2rem .7rem;border-radius:.5rem;border:2px solid var(--rand);background:var(--karte);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--blau)}
+button.an,button.primaer{background:var(--blau);border-color:var(--blau);color:#fff}
+body.tafel button.an,body.tafel button.primaer{color:#0f172a}
+main{max-width:70rem;margin:0 auto;padding:.8rem}
+section.trainer{display:none} section.trainer.aktiv{display:block}
+.karte{background:var(--karte);border:2px solid var(--rand);border-radius:.8rem;padding:.7rem .9rem;margin-bottom:.8rem}
+.karte h2{font-size:1rem;margin:0 0 .5rem}
+.zeile{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center;margin:.35rem 0}
+.zeile .lbl{font-size:.75rem;color:var(--grau);font-weight:700}
+input.eingabe{font:inherit;font-size:.9rem;min-height:2.2rem;padding:.1rem .5rem;border:2px solid var(--rand);border-radius:.5rem;background:var(--karte);color:var(--ink);min-width:12rem;flex:1 1 16rem;max-width:30rem}
+.preset{font-size:.7rem;font-weight:600}
+.buehne{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:1rem;align-items:start;margin-top:.5rem}
+@media (max-width:800px){.buehne{grid-template-columns:1fr}}
+.aufgabe{font-size:1.3rem;font-weight:800;margin-bottom:.3rem}
+.bild{margin:.3rem 0}
+.bild svg{max-width:100%;height:auto}
+.tafelzeilen div{font-size:1.15rem;margin:.15rem 0;animation:auf .3s ease}
+ol.erkl{margin:0;padding-left:1.4rem;font-size:.85rem}
+ol.erkl li{margin:.3rem 0;padding:.15rem .35rem;border-radius:.35rem;animation:auf .3s ease}
+ol.erkl li:last-child{background:var(--gelb)}
+.info{font-size:.75rem;color:var(--grau);min-height:1.2em;margin-top:.3rem}
+.info.fehler{color:var(--rot);font-weight:700}
+.frage{font-size:1.25rem;font-weight:700;margin:.5rem 0;min-height:1.6em}
+.loesung{font-size:.95rem;border-top:2px dashed var(--rand);padding-top:.4rem;margin-top:.4rem}
+.loesung:empty{display:none}
+.erg{display:inline-block;border-bottom:4px double currentColor;padding:0 .1em;font-weight:800}
+.hl{background:var(--gelb);border-radius:.2em;padding:0 .1em}
+.v{font-style:italic;font-weight:800;color:#c2410c}
+body.tafel .v{color:#fdba74}
+.bruch{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .1em;line-height:1.1}
+.bruch>span:first-child{border-bottom:2px solid currentColor;padding:0 .15em}
+.seg{display:inline-flex;gap:.2rem;flex-wrap:wrap}
+#selbsttest{font-size:.65rem;color:var(--grau);text-align:right;padding:0 .8rem .6rem}
+#selbsttest.fehler{color:var(--rot);font-weight:700;font-size:.8rem}
+.hilfe{font-size:.6rem;color:var(--grau);text-align:center;padding-bottom:.6rem}
+.marke{display:inline-flex;flex-direction:column;align-items:center;vertical-align:top;margin:0 .12em;line-height:1.25}
+.marke>span:first-child{padding:0 .08em}
+.marke>small{font-size:.55em;font-weight:800;letter-spacing:.02em;margin-top:.1em}
+.m1{color:#1d4ed8}.m1>span:first-child{border-bottom:3px solid currentColor}
+.m2{color:#b91c1c}.m2>span:first-child{border-bottom:5px double currentColor}
+.m3{color:#15803d}.m3>span:first-child{border-bottom:3px dashed currentColor}
+.m4{color:#7c3aed}.m4>span:first-child{border-bottom:3px dotted currentColor}
+.m5{color:#c2410c}.m5>span:first-child{border-bottom:4px solid currentColor;padding-bottom:1px}
+body.tafel .m1{color:#93c5fd} body.tafel .m2{color:#fca5a5} body.tafel .m3{color:#86efac} body.tafel .m4{color:#c4b5fd} body.tafel .m5{color:#fdba74}
+.tabelle{border-collapse:collapse;font-size:.85rem;margin:.2rem 0}
+.tabelle th,.tabelle td{border:1px solid var(--rand);padding:.15rem .5rem;text-align:left}
+.tabelle th{background:var(--soft);font-size:.75rem}
+.tabelle td.hl{font-weight:800}
+.werkbank{margin:.3rem 0}
+.werkbank svg{max-width:100%;height:auto}
+.werkbank [data-w]{cursor:pointer}
+.werkbank [data-w]:focus{outline:3px solid var(--blau);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+@keyframes auf{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+#baukasten{max-width:60rem;margin:1rem auto;padding:0 .8rem}
+#baukasten textarea{width:100%;min-height:14rem;font:13px/1.4 ui-monospace,Menlo,Consolas,monospace;border:2px solid var(--rand);border-radius:.6rem;padding:.6rem;background:var(--karte);color:var(--ink)}
+#baukasten .meldung{font-size:.8rem;margin:.4rem 0;min-height:1.3em}
+#baukasten .meldung.fehler{color:var(--rot);font-weight:700}
+#bSpeichern{display:none}
+@media print{header .ctrl,nav.reiter,.hilfe,#selbsttest{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Mathematiktrainer – Operatoren verstehen</h1>
+  <nav class="reiter" id="reiter"></nav>
+  <div class="ctrl">
+    <button id="bKlein" title="Schrift kleiner (−)">A−</button><button id="bGross" title="Schrift größer (+)">A+</button>
+    <button id="bTafel" title="Tafelmodus (T)">Tafelmodus</button><button id="bVoll" title="Vollbild (F)">Vollbild</button><button id="bSpeichern" title="Trainer als eigene Datei speichern">💾 Als Datei speichern</button>
+  </div>
+</header>
+<section id="baukasten" hidden>
+  <div class="karte">
+    <h2>Trainer-Code einfügen</h2>
+    <p style="font-size:.8rem;margin:.2rem 0 .6rem">Kopieren Sie den Code-Block aus der Antwort des Assistenten (alles im Kasten, beginnt mit <code>var THEMA</code>) und fügen Sie ihn hier ein. Danach „Trainer starten“. Passt der Trainer, oben auf „💾 Als Datei speichern“ – die gespeicherte Datei startet beim Öffnen sofort, ohne diesen Schritt. Es werden keine Daten übertragen; alles läuft in Ihrem Browser.</p>
+    <textarea id="codeFeld" spellcheck="false" placeholder="var THEMA = &quot;…&quot;;&#10;…&#10;var TRAINER = [ … ];"></textarea>
+    <div class="zeile"><button class="primaer" id="bStart">Trainer starten</button></div>
+    <div class="meldung" id="meldung"></div>
+  </div>
+</section>
+<main id="main"></main>
+<div id="selbsttest"></div>
+<div class="hilfe" id="tastenhilfe" hidden><b>→</b> oder <b>Leertaste</b> nächster Schritt – <b>←</b> zurück – <b>A</b> alles zeigen – <b>N</b> neue Aufgabe – <b>T</b> Tafelmodus – <b>F</b> Vollbild – <b>+/−</b> Schrift</div>
+
+<!-- Hier steht nach dem Speichern der Trainer-Code; leer = Baukasten-Ansicht -->
+<script type="text/plain" id="trainer-code">
+var NAME = "Mathematiktrainer";
+var THEMA = "Operatoren verstehen";
+/* Grundlage: IQB – Grundstock von Operatoren (Abituraufgabenpools der Länder, Stand 28.02.2019),
+   ISB-Handout „Operatoren im Fach Mathematik“ (Jgst. 5, Stand März 2024); ergänzende Operatoren (⚠) nach KMK-Liste und üblichem Gebrauch.
+   Der Trainer sagt nur, WAS verlangt ist – er löst keine Aufgabe. */
+
+function h(s){ return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+
+/* ── Operatoren: Schülersprache, was aufs Blatt gehört (1 = nötig, 0 = nicht nötig, "o" = erlaubt), typische Falle ── */
+var OP = {
+  angeben: {name: "Gib an / Nenne", iqb: true, w: 0, b: 0, s: 0, z: 0,
+    kurz: "Schreib nur das Ergebnis hin. Rechnung und Begründung brauchst du nicht.",
+    falle: "Lange rechnen, obwohl nur das Ergebnis gefragt ist. Musst du rechnen, dann auf einem Schmierzettel – aufs Blatt kommt nur das Ergebnis."},
+  entscheiden: {name: "Entscheide", iqb: true, w: 0, b: 0, s: 0, z: 0,
+    kurz: "Leg dich eindeutig auf eine Möglichkeit fest. Eine Begründung brauchst du nur, wenn sie extra verlangt ist.",
+    falle: "Zwei Möglichkeiten offenlassen („A oder B“) – das ist keine Entscheidung."},
+  beurteilen: {name: "Beurteile", iqb: true, w: 0, b: 1, s: 1, z: 0,
+    kurz: "Komm zu einem klaren Urteil (stimmt / stimmt nicht / ist sinnvoll …) und begründe es.",
+    falle: "Nur „stimmt nicht“ schreiben. Erst die Begründung macht das Urteil."},
+  beschreiben: {name: "Beschreibe", iqb: true, w: 0, b: 0, s: 1, z: 0,
+    kurz: "Stell mit eigenen Worten und mit Fachbegriffen dar, wie etwas aussieht oder wie man vorgeht. Eine Begründung brauchst du nicht.",
+    falle: "Statt zu beschreiben einfach rechnen – oder Stichpunkte ohne Fachbegriffe."},
+  erlaeutern: {name: "Erläutere", iqb: true, w: 0, b: "o", s: 1, z: 0,
+    kurz: "Erklär so, dass jemand anderes dein Vorgehen oder die Darstellung nachvollziehen kann: was gemacht wird und warum.",
+    falle: "Nur wiederholen, was dasteht, ohne das Warum."},
+  deuten: {name: "Deute / Interpretiere", iqb: true, w: 0, b: 0, s: 1, z: 0,
+    kurz: "Sag, was das Ergebnis oder die Darstellung in der Situation der Aufgabe bedeutet – mit Einheit und mit den Begriffen der Situation.",
+    falle: "Nur die Zahl wiederholen („Das Integral ist 12.“) statt zu sagen, was sie in der Situation bedeutet."},
+  begruenden: {name: "Begründe / Weise nach / Zeige", iqb: true, w: 1, b: 1, s: "o", z: 0,
+    kurz: "Zeig, warum eine Aussage stimmt (oder widerlege sie, oft mit einem Gegenbeispiel). Dein Weg – Rechnung, Argument oder Skizze – muss aufs Blatt.",
+    falle: "Bei „Zeige, dass …“ nur das bekannte Ergebnis hinschreiben. Gewertet wird der Weg dorthin."},
+  berechnen: {name: "Berechne", iqb: true, w: 1, b: 0, s: "o", z: 0,
+    kurz: "Schreib einen Ansatz auf und rechne nachvollziehbar mit Zwischenschritten bis zum Ergebnis.",
+    falle: "Nur das Ergebnis hinschreiben (oder aus einer Zeichnung ablesen), wo eine Rechnung verlangt ist."},
+  bestimmen: {name: "Bestimme / Ermittle", iqb: true, w: 1, b: 0, s: "o", z: "o",
+    kurz: "Komm auf einem Weg deiner Wahl zum Ergebnis – rechnen, zeichnen oder ablesen –, aber zeig, wie du draufgekommen bist.",
+    falle: "Wie bei „Gib an“ nur das Ergebnis hinschreiben. Bei „Bestimme“ muss der Weg aufs Blatt."},
+  untersuchen: {name: "Untersuche", iqb: true, w: 1, b: 0, s: 1, z: "o",
+    kurz: "Finde selbst heraus, ob oder wie etwas zutrifft: passenden Weg wählen, ihn aufschreiben (meist rechnen) und am Ende klar beantworten, was gefragt war.",
+    falle: "Nicht erkennen, dass gerechnet werden muss – oder am Ende den Antwortsatz vergessen. „Untersuche, ob …“ ist oft dieselbe Rechnung wie „Berechne …“, plus Schlusssatz."},
+  zeichnen: {name: "Zeichne / Stelle grafisch dar", iqb: true, w: "o", b: 0, s: 0, z: 1,
+    kurz: "Zeichne möglichst genau: mit Geodreieck und Zirkel bzw. mit Wertetabelle und passender Achseneinteilung.",
+    falle: "Freihand zeichnen oder ohne Achsenbeschriftung – eine Zeichnung muss genau sein."},
+  skizzieren: {name: "Skizziere", iqb: true, w: 0, b: 0, s: 0, z: 1,
+    kurz: "Zeichne das Wesentliche richtig – zum Beispiel Nullstellen, Hoch- und Tiefpunkte, den Verlauf, die Beschriftung. Genau messen musst du nicht.",
+    falle: "Viel Zeit in eine genaue Zeichnung stecken, aber das Wichtige (z. B. die Nullstellen) nicht kennzeichnen."},
+  loesen: {name: "Löse", iqb: false, w: 1, b: 0, s: 0, z: 0,
+    kurz: "Bestimme alle Lösungen der Gleichung mit Rechenweg und gib am Ende alle Lösungen an.",
+    falle: "Eine Lösung vergessen (z. B. die negative bei x² = 49)."},
+  vereinfachen: {name: "Vereinfache", iqb: false, w: 1, b: 0, s: 0, z: 0,
+    kurz: "Bring den Term in eine einfachere Form und schreib die Umformungsschritte auf.",
+    falle: "Nur das Endergebnis hinschreiben – dann sieht niemand, ob die Umformung stimmt."},
+  ordnen: {name: "Ordne zu / Ordne (der Größe nach)", iqb: false, w: 0, b: 0, s: 0, z: 0,
+    kurz: "Bring in die richtige Zuordnung oder Reihenfolge. Nur das Ergebnis, eine Begründung nur, wenn sie verlangt ist.",
+    falle: "Bei „der Größe nach“ nicht darauf achten, ob mit der kleinsten oder der größten Zahl begonnen werden soll."},
+  pruefen: {name: "Prüfe / Überprüfe", iqb: false, w: 1, b: 0, s: 1, z: 0,
+    kurz: "Kontrolliere nach einem passenden Kriterium (Einsetzen, Probe …) und sag am Ende im Satz, ob es stimmt.",
+    falle: "Rechnen, aber nicht hinschreiben, ob es nun stimmt oder nicht."},
+  vergleichen: {name: "Vergleiche", iqb: false, w: 0, b: 0, s: 1, z: 0,
+    kurz: "Nenne Gemeinsamkeiten und Unterschiede in ganzen Sätzen.",
+    falle: "Beide Dinge nur nacheinander beschreiben, ohne sie aufeinander zu beziehen."},
+  runden: {name: "Runde", iqb: false, w: 0, b: 0, s: 0, z: 0,
+    kurz: "Runde auf die angegebene Stelle und schreib das gerundete Ergebnis hin.",
+    falle: "Auf die falsche Stelle runden – genau lesen: auf Zehntel, auf Hunderter …"},
+  abschaetzen: {name: "Schätze ab / Überschlage", iqb: false, w: 1, b: 0, s: 0, z: 0,
+    kurz: "Rechne mit gerundeten, einfachen Zahlen grob und zeig deine Überschlagsrechnung.",
+    falle: "Raten statt schätzen – eine Schätzung braucht eine kurze, nachvollziehbare Überschlagsrechnung."},
+  aufstellen: {name: "Stelle … auf", iqb: false, w: 0, b: 0, s: 0, z: 0,
+    kurz: "Bilde aus dem Text einen Term oder eine Gleichung. Lösen musst du sie nur, wenn es extra verlangt ist.",
+    falle: "Gleich losrechnen und den Term selbst gar nicht hinschreiben."},
+  herleiten: {name: "Leite … her", iqb: false, w: 1, b: "o", s: 0, z: 0,
+    kurz: "Zeig Schritt für Schritt, wie die gegebene Formel oder Gleichung aus Bekanntem entsteht.",
+    falle: "Die Formel nur abschreiben – sie steht ja schon da; gefragt ist der Weg."},
+  beweisen: {name: "Beweise", iqb: false, w: 1, b: 1, s: "o", z: 0,
+    kurz: "Zeig allgemein, dass die Aussage immer gilt – aus den Voraussetzungen mit bekannten Sätzen und logischen Schlüssen.",
+    falle: "Nur Beispiele durchrechnen. Ein Beispiel ist kein Beweis."}
+};
+
+/* ── Wortformen: du-Imperativ, Sie-Form („Berechnen Sie“), bei kurzer Eingabe auch der Infinitiv ── */
+var VERBEN = [
+  {k: "angeben", du: "gib", sie: "geben", teil: "an", inf: "angeben"},
+  {k: "angeben", du: "nenne", sie: "nennen", inf: "nennen"},
+  {k: "entscheiden", du: "entscheide", sie: "entscheiden", inf: "entscheiden"},
+  {k: "beurteilen", du: "beurteile", sie: "beurteilen", inf: "beurteilen"},
+  {k: "beschreiben", du: "beschreibe", sie: "beschreiben", inf: "beschreiben"},
+  {k: "erlaeutern", du: "erläutere", sie: "erläutern", inf: "erläutern"},
+  {k: "deuten", du: "deute", sie: "deuten", inf: "deuten"},
+  {k: "deuten", du: "interpretiere", sie: "interpretieren", inf: "interpretieren"},
+  {k: "begruenden", du: "begründe", sie: "begründen", inf: "begründen"},
+  {k: "begruenden", du: "zeige", sie: "zeigen", inf: "zeigen"},
+  {k: "begruenden", du: "weise", sie: "weisen", teil: "nach", pflicht: true, inf: "nachweisen"},
+  {k: "berechnen", du: "berechne", sie: "berechnen", inf: "berechnen"},
+  {k: "bestimmen", du: "bestimme", sie: "bestimmen", inf: "bestimmen"},
+  {k: "bestimmen", du: "ermittle", sie: "ermitteln", inf: "ermitteln"},
+  {k: "untersuchen", du: "untersuche", sie: "untersuchen", inf: "untersuchen"},
+  {k: "zeichnen", du: "zeichne", sie: "zeichnen", inf: "zeichnen"},
+  {k: "zeichnen", du: "stelle", sie: "stellen", teil: "dar", pflicht: true, inf: "darstellen"},
+  {k: "aufstellen", du: "stelle", sie: "stellen", teil: "auf", pflicht: true, inf: "aufstellen"},
+  {k: "skizzieren", du: "skizziere", sie: "skizzieren", inf: "skizzieren"},
+  {k: "loesen", du: "löse", sie: "lösen", inf: "lösen"},
+  {k: "vereinfachen", du: "vereinfache", sie: "vereinfachen", inf: "vereinfachen"},
+  {k: "ordnen", du: "ordne", sie: "ordnen", teil: "zu", inf: "zuordnen"},
+  {k: "pruefen", du: "überprüfe", sie: "überprüfen", inf: "überprüfen"},
+  {k: "pruefen", du: "prüfe", sie: "prüfen", inf: "prüfen"},
+  {k: "vergleichen", du: "vergleiche", sie: "vergleichen", inf: "vergleichen"},
+  {k: "runden", du: "runde", sie: "runden", nurAnfang: true, inf: "runden"},
+  {k: "abschaetzen", du: "schätze", sie: "schätzen", teil: "ab", inf: "abschätzen"},
+  {k: "abschaetzen", du: "überschlage", sie: "überschlagen", inf: "überschlagen"},
+  {k: "herleiten", du: "leite", sie: "leiten", teil: "her", pflicht: true, inf: "herleiten"},
+  {k: "beweisen", du: "beweise", sie: "beweisen", inf: "beweisen"}
+];
+
+/* ── Zusätze, die die Bedeutung ändern ── */
+var ZUSATZ = [
+  {k: "rechnerisch", re: /\brechnerisch\b/i, txt: "„rechnerisch“: Es muss gerechnet werden – Ablesen aus einer Zeichnung zählt nicht.", wirk: {w: 1, z: 0}},
+  {k: "grafisch", re: /\b(grafisch|graphisch|zeichnerisch)\b/i, txt: "„grafisch“: Du arbeitest mit einer Zeichnung oder einem Graphen. Ablesen genügt, aber die Zeichnung muss man sehen.", wirk: {z: 1, w: "o"}},
+  {k: "ohne", re: /\bohne\s+(Hilfsmittel|Taschenrechner|GTR|CAS|Formelsammlung|TR)\b/i, txt: "„ohne Hilfsmittel“: Rechne von Hand und schreib die Rechnung vollständig auf.", wirk: {}},
+  {k: "exakt", re: /\bexakte?[nmrs]?\b/i, txt: "„exakt“: kein gerundeter Dezimalwert – Bruch, Wurzel oder π stehen lassen.", wirk: {}},
+  {k: "gerundet", re: /\b(gerundet|näherungsweise|auf\s+(Zehntel|Hundertstel|Tausendstel|Zehner|Hunderter|Tausender|ganze)|auf\s+\S+\s+(Nachkommastellen?|Dezimalen?|Stellen?)(\s+genau)?)\b/i, txt: "„gerundet / näherungsweise“: Gib den Wert in der verlangten Genauigkeit an.", wirk: {}},
+  {k: "ob", re: /(^|[\s,])ob\b/i, txt: "„…, ob …“: Die Antwort ist offen – schreib am Ende ausdrücklich, ob es zutrifft oder nicht.", wirk: {s: 1}},
+  {k: "dass", re: /(^|[\s,])dass\b/i, txt: "„…, dass …“: Das Ergebnis steht schon da. Gewertet wird nur dein Weg dorthin.", wirk: {}},
+  {k: "abh", re: /\bin\s+Abhängigkeit\s+von\b/i, txt: "„in Abhängigkeit von …“: Dein Ergebnis enthält den Parameter; manchmal brauchst du eine Fallunterscheidung.", wirk: {}},
+  {k: "mithilfe", re: /\b(mithilfe|mit\s+Hilfe|unter\s+Verwendung)\b/i, txt: "„mithilfe von …“: Der Weg ist vorgeschrieben – genau diesen Weg benutzen.", wirk: {}},
+  {k: "sach", re: /\b(im|in\s+diesem)\s+Sachzusammenhang\b|\bim\s+Sachkontext\b/i, txt: "„im Sachzusammenhang“: Antworte mit den Begriffen und Einheiten der Situation, nicht nur mit einer Zahl.", wirk: {s: 1}}
+];
+
+var NR = ["①", "②", "③", "④", "⑤"];
+var FELDER = [["w", "Rechenweg / Vorgehen zeigen"], ["b", "Begründung"], ["s", "Antwortsatz / Entscheidung in Worten"], ["z", "Zeichnung / Skizze"]];
+
+function wortRe(wort){ return new RegExp("(^|[^A-Za-zÄÖÜäöüß])(" + wort + ")(?![A-Za-zÄÖÜäöüß])", "gi"); }
+function treffer(text, wort){ var re = wortRe(wort), m, l = []; while ((m = re.exec(text))){ l.push({i: m.index + m[1].length, e: m.index + m[1].length + m[2].length}); } return l; }
+
+/* Operatoren im Text finden: Liste [{k, i, e, teil:{i,e}, zus:[…]}], nach Stelle sortiert */
+function analyse(text){
+  var t = String(text).replace(/\s+/g, " ").trim(), kurz = t.split(" ").length <= 3, roh = [];
+  VERBEN.forEach(function(v){
+    treffer(t, v.du).forEach(function(p){ roh.push({v: v, i: p.i, e: p.e}); });
+    treffer(t, v.sie + " Sie").forEach(function(p){ roh.push({v: v, i: p.i, e: p.e}); });
+    if (kurz && v.inf) treffer(t, v.inf).forEach(function(p){ roh.push({v: v, i: p.i, e: p.e, inf: true}); });
+  });
+  if (kurz) treffer(t, "gib an").forEach(function(p){ roh.push({v: VERBEN[0], i: p.i, e: p.i + 3}); });
+  roh.sort(function(a, b){ return a.i - b.i || (b.v.teil ? 1 : 0) - (a.v.teil ? 1 : 0); });
+  var ops = [];
+  roh.forEach(function(r, n){
+    if (ops.some(function(o){ return r.i < o.e && r.e > o.i; })) return;          /* schon belegt (z. B. „überprüfe“ vor „prüfe“) */
+    var v = r.v;
+    if (v.nurAnfang){ var vor = t.slice(0, r.i); if (!/(^|[.;:!?,]\s*|\bund\s+)$/.test(vor)) return; }   /* „Runde“ nur als Satzanfang, nicht „in jeder Runde“ */
+    if (v.k === "begruenden" && v.du === "zeige" && /\b(die|der|das)\s+$/i.test(t.slice(0, r.i))) return;
+    var o = {k: v.k, wort: v.du, teilW: v.teil || "", i: r.i, e: r.e, teil: null, zus: []};
+    if (v.teil && !r.inf){
+      var naechste = roh.filter(function(x){ return x.i > r.e && !(x.v.du === v.du && x.v.teil && x.v.teil !== v.teil); })[0];
+      var ende = naechste ? naechste.i : t.length, zone = t.slice(r.e, ende), tl = treffer(zone, v.teil);
+      if (tl.length){ var best = tl.filter(function(x){ return /^\s*([.;:!?,]|und\b|$)/.test(zone.slice(x.e)); }).pop() || tl[tl.length - 1];
+        o.teil = {i: r.e + best.i, e: r.e + best.e}; }
+      else if (v.pflicht) return;                                                    /* „stelle“ ohne „dar/auf“, „weise“ ohne „nach“ → kein Operator */
+    } else if (v.teil && r.inf){ o.teil = null; }
+    if (v.teil && !o.teil && !r.inf && v.pflicht) return;
+    /* „stelle“: dar und auf schließen sich aus – nur das Verb mit passendem Teil behalten */
+    ops.push(o);
+  });
+  ops.sort(function(a, b){ return a.i - b.i; });
+  ops.forEach(function(o, n){
+    var bis = n + 1 < ops.length ? ops[n + 1].i : t.length, zone = t.slice(o.i, bis);
+    ZUSATZ.forEach(function(z){
+      if (z.k === "grafisch" && o.k === "zeichnen") return;
+      if (z.k === "gerundet" && o.k === "runden") return;
+      if (z.k === "dass" && ["begruenden", "beweisen", "herleiten"].indexOf(o.k) < 0 && !/\b(zeige|weise)/i.test(zone)) return;
+      var m = z.re.exec(zone); if (m){ var off = m.index + (m[1] && /^[\s,]$/.test(m[1]) ? 1 : 0); o.zus.push({k: z.k, i: o.i + off, e: o.i + m.index + m[0].length}); }
+    });
+  });
+  return {text: t, ops: ops};
+}
+
+/* Erwartung für einen Operator mit seinen Zusätzen bzw. für die ganze Aufgabe */
+function opName(o){ var w = o.wort.charAt(0).toUpperCase() + o.wort.slice(1); return o.teilW && (o.teil || /^gib$/.test(o.wort)) ? w + " … " + o.teilW : w; }
+function sollOp(o){ var b = OP[o.k], s = {w: b.w, b: b.b, s: b.s, z: b.z};
+  o.zus.forEach(function(z){ var w = ZUSATZ.filter(function(x){ return x.k === z.k; })[0].wirk; for (var f in w) s[f] = w[f]; }); return s; }
+function sollAlle(a){ var s = {w: 0, b: 0, s: 0, z: 0};
+  a.ops.forEach(function(o){ var x = sollOp(o); FELDER.forEach(function(f){ var k = f[0]; if (x[k] === 1) s[k] = 1; else if (x[k] === "o" && s[k] !== 1) s[k] = "o"; }); });
+  var eins = FELDER.some(function(f){ return s[f[0]] === 1; }), oo = FELDER.some(function(f){ return s[f[0]] === "o"; });
+  s.e = eins ? 0 : (oo ? "o" : 1); return s; }
+function code(s){ var c = FELDER.map(function(f){ return s[f[0]] === 1 ? f[0].toUpperCase() : (s[f[0]] === "o" ? f[0] : ""); }).join("");
+  return /[A-Z]/.test(c) ? c : (c ? "e" + c : "E"); }
+function blattTabelle(s, kopf){
+  var z = FELDER.map(function(f){ var x = s[f[0]]; return [f[1], x === 1 ? "*✔ nötig" : (x === "o" ? "erlaubt" : "– nicht nötig")]; });
+  var e = s.e !== undefined ? s.e : sollAlle({ops: []}).e;
+  z.push(["nur das Ergebnis", e === 1 ? "*✔ genügt" : (e === "o" ? "genügt meist" : "– reicht nicht")]);
+  return tabelle([kopf || "Was gehört aufs Blatt?", ""], z) + '<div style="font-size:.7rem;margin-top:.2rem">Ein Ergebnis gehört immer dazu.</div>'; }
+function blattKurz(s){ var t = FELDER.filter(function(f){ return s[f[0]] === 1; }).map(function(f){ return f[1].split(" /")[0]; });
+  return t.length ? t.join(" + ") + " + Ergebnis" : "nur das Ergebnis"; }
+
+/* Text mit markierten Operatoren und Zusätzen */
+function markiert(a){
+  var sp = [];
+  a.ops.forEach(function(o, n){ var lab = "Operator" + (a.ops.length > 1 ? " " + NR[n] : "");
+    sp.push({i: o.i, e: o.e, lab: lab, nr: 1}); if (o.teil) sp.push({i: o.teil.i, e: o.teil.e, lab: lab, nr: 1});
+    o.zus.forEach(function(z){ sp.push({i: z.i, e: z.e, lab: "Zusatz", nr: 3}); }); });
+  sp.sort(function(p, q){ return p.i - q.i; });
+  var out = "", pos = 0;
+  sp.forEach(function(p){ if (p.i < pos) return; out += h(a.text.slice(pos, p.i)) + marke(h(a.text.slice(p.i, p.e)), p.lab, p.nr); pos = p.e; });
+  return '<div style="font-size:1.05rem;line-height:2.3">' + out + h(a.text.slice(pos)) + '</div>'; }
+
+function fragesatz(t){ return t.split(/(?<=[.!?])\s+/).filter(function(x){ return /\?\s*$/.test(x); }); }
+function lies(text){
+  var t = String(text || "").replace(/\s+/g, " ").trim();
+  if (!t) return {fehler: "Bitte eine Aufgabenstellung eingeben, z. B. „Untersuche, ob der Graph von f an der Stelle x = −1 einen Hochpunkt hat.“"};
+  var a = analyse(t);
+  if (!a.ops.length){
+    if (/\?/.test(t) || /^(wie|was|welche[rsmn]?|wann|wo|warum|wieso|weshalb|wozu|um wie|ist|sind|gibt es|kann|können|liegt|hat|haben)\b/i.test(t))
+      return {fehler: "Das ist eine Frage – kein Operator. Dann ist nicht eindeutig, was verlangt ist: nur das Ergebnis, ein Rechenweg oder eine Begründung? Bitte formuliere die Aufgabe mit einem Operator, z. B. „Berechne …“, „Gib … an“ oder „Begründe …“."};
+    return {fehler: "Ich finde keinen Operator. Gib die Aufgabenstellung so ein, wie sie auf dem Blatt steht (z. B. „Berechne …“), oder nur den Operator (z. B. „Untersuche“)."};
+  }
+  var fr = fragesatz(t).filter(function(x){ return !analyse(x).ops.length; });
+  if (fr.length) a.frage = fr[0];
+  return a; }
+
+/* ── Aufgabensammlung (neutral). blatt = erwartete Antwort im Kürzel: W Rechenweg, B Begründung, S Antwortsatz, Z Zeichnung,
+   klein = erlaubt, E = nur Ergebnis. st: b = ein Operator, e = mit Zusatz, k = zwei Operatoren oder Stolperstelle ── */
+var POOL = [
+  {t: "Gib alle Teiler von 18 an.", ops: ["angeben"], blatt: "E", st: "b", g: "U"},
+  {t: "Nenne zwei Eigenschaften eines Quadrats.", ops: ["angeben"], blatt: "E", st: "b", g: "U"},
+  {t: "Berechne den Wert des Terms 25 · 4 − 36 : 9.", ops: ["berechnen"], blatt: "Ws", st: "b", g: "U"},
+  {t: "Zeichne ein Rechteck mit den Seitenlängen 4 cm und 6 cm.", ops: ["zeichnen"], blatt: "wZ", st: "b", g: "U"},
+  {t: "Ordne die Zahlen −3; 5; −7; 0 der Größe nach.", ops: ["ordnen"], blatt: "E", st: "b", g: "U"},
+  {t: "Schätze ab, wie viele Kinder auf den Schulhof passen.", ops: ["abschaetzen"], blatt: "W", st: "b", g: "U"},
+  {t: "Bestimme die Lösung der Gleichung 3x + 7 = 22.", ops: ["bestimmen"], blatt: "Wsz", st: "b", g: "M"},
+  {t: "Beschreibe, wie sich der Graph von f verändert, wenn der Parameter a größer wird.", ops: ["beschreiben"], blatt: "S", st: "b", g: "M"},
+  {t: "Vereinfache den Term 3(x + 2) − 2x.", ops: ["vereinfachen"], blatt: "W", st: "b", g: "M"},
+  {t: "Löse die Gleichung x² = 49.", ops: ["loesen"], blatt: "W", st: "b", g: "M"},
+  {t: "Begründe, warum ein Dreieck höchstens einen stumpfen Winkel haben kann.", ops: ["begruenden"], blatt: "WBs", st: "b", g: "M"},
+  {t: "Entscheide, welcher der Graphen A, B oder C zur Funktion f gehört.", ops: ["entscheiden"], blatt: "E", st: "b", g: "O"},
+  {t: "Skizziere den Graphen einer Funktion mit genau zwei Nullstellen.", ops: ["skizzieren"], blatt: "Z", st: "b", g: "O"},
+  {t: "Erläutere, warum die Ableitung an einer Extremstelle den Wert 0 hat.", ops: ["erlaeutern"], blatt: "bS", st: "b", g: "O"},
+  {t: "Beurteile die Aussage: Jede ganzrationale Funktion dritten Grades hat einen Hochpunkt.", ops: ["beurteilen"], blatt: "BS", st: "b", g: "O"},
+
+  {t: "Berechne ohne Taschenrechner: 125 · 8.", ops: ["berechnen"], zus: ["ohne"], blatt: "Ws", st: "e", g: "U"},
+  {t: "Gib den Wert von √2 auf zwei Nachkommastellen gerundet an.", ops: ["angeben"], zus: ["gerundet"], blatt: "E", st: "e", g: "M"},
+  {t: "Bestimme grafisch die Lösung des Gleichungssystems.", ops: ["bestimmen"], zus: ["grafisch"], blatt: "wsZ", st: "e", g: "M"},
+  {t: "Prüfe, ob x = 3 eine Lösung der Gleichung 2x − 1 = 5 ist.", ops: ["pruefen"], zus: ["ob"], blatt: "WS", st: "e", g: "M"},
+  {t: "Berechne die Länge der Diagonalen mithilfe des Satzes von Pythagoras.", ops: ["berechnen"], zus: ["mithilfe"], blatt: "Ws", st: "e", g: "M"},
+  {t: "Untersuche, ob der Graph von f an der Stelle x = −1 einen Hochpunkt hat.", ops: ["untersuchen"], zus: ["ob"], blatt: "WSz", st: "e", g: "O"},
+  {t: "Bestimme rechnerisch die Schnittpunkte der Graphen von f und g.", ops: ["bestimmen"], zus: ["rechnerisch"], blatt: "Ws", st: "e", g: "O"},
+  {t: "Zeige, dass der Punkt P(2 | 8) auf dem Graphen von f liegt.", ops: ["begruenden"], zus: ["dass"], blatt: "WBs", st: "e", g: "O"},
+  {t: "Interpretiere den Wert des Integrals im Sachzusammenhang.", ops: ["deuten"], zus: ["sach"], blatt: "S", st: "e", g: "O"},
+  {t: "Bestimme die Anzahl der Nullstellen von f in Abhängigkeit von k.", ops: ["bestimmen"], zus: ["abh"], blatt: "Wsz", st: "e", g: "O"},
+  {t: "Gib den exakten Wert von sin(60°) an.", ops: ["angeben"], zus: ["exakt"], blatt: "E", st: "e", g: "O"},
+
+  {t: "Stelle einen Term auf und berechne seinen Wert.", ops: ["aufstellen", "berechnen"], blatt: "Ws", st: "k", g: "U"},
+  {t: "Runde das Ergebnis auf Zehntel und vergleiche es mit deinem Schätzwert.", ops: ["runden", "vergleichen"], blatt: "S", st: "k", g: "U"},
+  {t: "Entscheide, welche der Aussagen wahr ist, und begründe deine Entscheidung.", ops: ["entscheiden", "begruenden"], blatt: "WBs", st: "k", g: "M"},
+  {t: "Ordne jedem Graphen die passende Funktionsgleichung zu und begründe deine Zuordnung bei einem Graphen.", ops: ["ordnen", "begruenden"], blatt: "WBs", st: "k", g: "M"},
+  {t: "Berechne die Nullstellen von f und gib das Verhalten von f für x → ∞ an.", ops: ["berechnen", "angeben"], blatt: "Ws", st: "k", g: "O"},
+  {t: "Weise nach, dass der Graph von f an der Stelle x = 0 einen Terrassenpunkt hat.", ops: ["begruenden"], zus: ["dass"], blatt: "WBs", st: "k", g: "O"},
+  {t: "Gib die Koordinaten des Tiefpunkts an der Stelle x = 2 an.", ops: ["angeben"], blatt: "E", st: "k", g: "O"},
+  {t: "Untersuche die Funktion f auf Symmetrie und skizziere ihren Graphen.", ops: ["untersuchen", "skizzieren"], blatt: "WSZ", st: "k", g: "O"},
+  {t: "Stelle eine Gleichung der Tangente im Punkt P auf und zeichne die Tangente in das Koordinatensystem.", ops: ["aufstellen", "zeichnen"], blatt: "wZ", st: "k", g: "O"},
+  {t: "Berechnen Sie den Inhalt der Fläche und interpretieren Sie das Ergebnis im Sachzusammenhang.", ops: ["berechnen", "deuten"], zus: ["sach"], blatt: "WS", st: "k", g: "O"},
+
+  {t: "Untersuche", ops: ["untersuchen"], blatt: "WSz", st: "x"},
+  {t: "Bestimme", ops: ["bestimmen"], blatt: "Wsz", st: "x"},
+  {t: "Gib an", ops: ["angeben"], blatt: "E", st: "x"},
+  {t: "Erläutere", ops: ["erlaeutern"], blatt: "bS", st: "x"}
+];
+var PAARE = [
+  {st: "b", a: "Gib die Lösung der Gleichung x + 5 = 12 an.", oa: ["angeben"], b: "Bestimme die Lösung der Gleichung x + 5 = 12.", ob: ["bestimmen"],
+   erkl: "Beide Male dieselbe Lösung. Bei „Gib an“ genügt das Ergebnis; bei „Bestimme“ muss der Weg aufs Blatt."},
+  {st: "b", a: "Zeichne den Graphen von f im Bereich −2 ≤ x ≤ 2.", oa: ["zeichnen"], b: "Skizziere den Graphen von f.", ob: ["skizzieren"],
+   erkl: "Eine Zeichnung ist genau (Wertetabelle, Achseneinteilung). Bei einer Skizze muss nur das Wesentliche stimmen."},
+  {st: "b", a: "Entscheide, welche Zahl größer ist: −5 oder −8.", oa: ["entscheiden"], b: "Beurteile die Aussage: −5 ist größer als −8.", ob: ["beurteilen"],
+   erkl: "Entscheiden ohne Begründung; beurteilen heißt Urteil mit Begründung."},
+  {st: "e", a: "Berechne die Koordinaten des Hochpunkts des Graphen von f.", oa: ["berechnen"], b: "Untersuche, ob der Graph von f an der Stelle x = −1 einen Hochpunkt hat.", ob: ["untersuchen"],
+   erkl: "Bei B steckt dieselbe Rechnung drin (Ableitung null setzen bzw. prüfen, Krümmung oder Vorzeichenwechsel) – dazu kommt der Schlusssatz: liegt ein Hochpunkt vor oder nicht?"},
+  {st: "e", a: "Bestimme den Schnittpunkt der beiden Geraden.", oa: ["bestimmen"], b: "Bestimme rechnerisch den Schnittpunkt der beiden Geraden.", ob: ["bestimmen"],
+   erkl: "Ohne Zusatz darfst du auch zeichnen und ablesen. „rechnerisch“ verlangt eine Rechnung."},
+  {st: "e", a: "Beschreibe dein Vorgehen.", oa: ["beschreiben"], b: "Erläutere dein Vorgehen.", ob: ["erlaeutern"],
+   erkl: "Beschreiben: was du machst. Erläutern: zusätzlich so, dass man nachvollziehen kann, warum."},
+  {st: "k", a: "Zeige, dass x = 2 eine Lösung der Gleichung x² − 4 = 0 ist.", oa: ["begruenden"], b: "Prüfe, ob x = 2 eine Lösung der Gleichung x² − 4 = 0 ist.", ob: ["pruefen"],
+   erkl: "Bei „Zeige, dass …“ steht das Ergebnis schon fest – gewertet wird der Weg. Bei „Prüfe, ob …“ ist die Antwort offen; am Ende steht Ja oder Nein im Satz."},
+  {st: "k", a: "Berechne den Wert des Integrals.", oa: ["berechnen"], b: "Interpretiere den Wert des Integrals im Sachzusammenhang.", ob: ["deuten"],
+   erkl: "A: rechnen. B: nicht rechnen, sondern sagen, was die Zahl in der Situation bedeutet – mit Einheit."},
+  {st: "k", a: "Gib eine Gleichung der Tangente an.", oa: ["angeben"], b: "Stelle eine Gleichung der Tangente auf und begründe dein Vorgehen.", ob: ["aufstellen", "begruenden"],
+   erkl: "A: nur die Gleichung. B: Gleichung aufstellen und zusätzlich das Vorgehen begründen – zwei Operatoren, zwei Teile der Antwort."}
+];
+function ausPool(st){ return zw(POOL.filter(function(p){ return p.st === st; })).t; }
+function poolEintrag(t){ return POOL.filter(function(p){ return p.t === t; })[0]; }
+function stimmt(a, p){ /* unabhängige Kontrolle gegen die von Hand eingetragene Erwartung */
+  if (!p) return a.ops.length > 0 && a.ops.every(function(o){ return !!OP[o.k]; });
+  var ks = a.ops.map(function(o){ return o.k; }), zs = [];
+  a.ops.forEach(function(o){ o.zus.forEach(function(z){ zs.push(z.k); }); });
+  return ks.join(",") === p.ops.join(",") && (p.zus || []).every(function(z){ return zs.indexOf(z) >= 0; }) && zs.length === (p.zus || []).length && code(sollAlle(a)) === p.blatt; }
+function presetsAus(gruppe, liste){ return liste.map(function(x){ return {gruppe: gruppe, label: x[0], text: x[1]}; }); }
+var VORLAGEN = [].concat(
+  presetsAus("Unterstufe", [["Gib an", POOL[0].t], ["Berechne", POOL[2].t], ["Zeichne", POOL[3].t], ["Ordne", POOL[4].t], ["Schätze ab", POOL[5].t], ["Zwei Operatoren", POOL[26].t]]),
+  presetsAus("Mittelstufe", [["Bestimme", POOL[6].t], ["Beschreibe", POOL[7].t], ["Löse", POOL[9].t], ["Begründe", POOL[10].t], ["Prüfe, ob", POOL[18].t], ["… und begründe", POOL[28].t]]),
+  presetsAus("Oberstufe", [["Untersuche, ob", POOL[20].t], ["Bestimme rechnerisch", POOL[21].t], ["Zeige, dass", POOL[22].t], ["Interpretiere", POOL[23].t], ["Beurteile", POOL[14].t], ["Gib … an", POOL[32].t], ["Sie-Form", POOL[35].t]]),
+  presetsAus("Nur der Operator", [["Untersuche", "Untersuche"], ["Bestimme", "Bestimme"], ["Gib an", "Gib an"], ["Erläutere", "Erläutere"]])
+);
+
+var TRAINER = [
+  { id: "v1", titel: "Aufgabe entschlüsseln", art: "vorfuehrer",
+    eingabe: {platzhalter: "Aufgabenstellung eingeben, z. B. Untersuche, ob …", beispiel: POOL[20].t},
+    parse: lies,
+    schritte: function(a){
+      var M = markiert(a), zz = [];
+      a.ops.forEach(function(o){ o.zus.forEach(function(z){ zz.push("„" + h(a.text.slice(z.i, z.e)) + "“"); }); });
+      var s = [{erkl: "Lies die Aufgabe und such das Wort, das dir sagt, was du tun sollst – den <b>Operator</b>.", bild: '<div style="font-size:1.05rem;line-height:2.3">' + h(a.text) + '</div>'},
+        {erkl: (a.ops.length > 1 ? "Hier stehen <b>" + a.ops.length + " Operatoren</b>: " : "Der Operator ist ") + a.ops.map(function(o){ return "<b>" + h(a.text.slice(o.i, o.e)) + (o.teil ? " … " + h(a.text.slice(o.teil.i, o.teil.e)) : "") + "</b>"; }).join(", ") + "." +
+          (zz.length ? " Dazu " + (zz.length > 1 ? "kommen die Zusätze " : "kommt der Zusatz ") + zz.join(", ") + " – er macht den Operator genauer." : ""), bild: M}];
+      a.ops.forEach(function(o, n){ var b = OP[o.k], nr = a.ops.length > 1 ? NR[n] + " " : "", x = sollOp(o);
+        var nm = opName(o);
+        s.push({erkl: nr + "<b>" + nm + "</b>" + (b.iqb ? "" : " <small>(nicht im IQB-Grundstock, übliche Bedeutung)</small>") + ": " + b.kurz});
+        o.zus.forEach(function(z){ s.push({erkl: ZUSATZ.filter(function(q){ return q.k === z.k; })[0].txt}); });
+        x.e = sollAlle({ops: [o]}).e;
+        s.push({erkl: "Was gehört bei „" + nm + "“ aufs Blatt?", bild: M + blattTabelle(x, nr + nm), zeile: nr + nm + ": " + blattKurz(x)});
+        s.push({erkl: "Typische Falle: " + b.falle}); });
+      if (a.ops.length > 1) s.push({erkl: "Mehrere Operatoren – bearbeite jeden Teil nach seinem eigenen Operator. Insgesamt gehört aufs Blatt:", bild: M + blattTabelle(sollAlle(a), "ganze Aufgabe")});
+      if (a.frage) s.push({erkl: "Achtung: Im Text steht zusätzlich eine Frage ohne Operator („" + h(a.frage) + "“). Was dort verlangt ist, ist nicht eindeutig – frag nach, ob ein Rechenweg erwartet wird."});
+      return s; },
+    presets: VORLAGEN,
+    zufall: ausPool,
+    pruefe: function(a){ return stimmt(a, poolEintrag(a.text)); } },
+
+  { id: "w1", titel: "Was gehört aufs Blatt? – selbst ankreuzen", art: "werkzeug",
+    eingabe: {platzhalter: "Aufgabenstellung eingeben", beispiel: POOL[22].t},
+    parse: lies,
+    anfang: function(a){ return {u: {w: 0, b: 0, s: 0, z: 0, e: 0}, geprueft: false}; },
+    zeichne: function(a, w){ var soll = sollAlle(a), o = markiert(a) + '<div class="zeile" style="margin-top:.5rem">';
+      FELDER.concat([["e", "nur das Ergebnis"]]).forEach(function(f){ var k = f[0], an = w.u[k] === 1, st = "";
+        if (w.geprueft){ var ok = soll[k] === "o" || (soll[k] === 1) === an; st = ok ? (an ? "border-color:var(--gruen);background:var(--gruen-bg);color:var(--ink)" : "") : "border-color:var(--rot);border-style:dashed"; }
+        o += '<button data-w="t:' + k + '"' + (an ? ' class="an"' : "") + (st ? ' style="' + st + '"' : "") + '>' + (an ? "☑ " : "☐ ") + f[1] + '</button>'; });
+      o += '</div><div class="zeile"><button class="primaer" data-w="pruefen">Prüfen ✓</button></div>';
+      if (w.geprueft) o += blattTabelle(soll, "So ist es richtig");
+      return o; },
+    aktion: function(a, w, wert){
+      if (wert === "pruefen"){ w.geprueft = true; return true; }
+      var k = wert.split(":")[1]; if (!k || w.u[k] === undefined) return false;
+      w.u[k] = w.u[k] ? 0 : 1; w.geprueft = false;
+      if (k === "e" && w.u.e) FELDER.forEach(function(f){ w.u[f[0]] = 0; });
+      if (k !== "e" && w.u[k]) w.u.e = 0;
+      return true; },
+    status: function(a, w){ if (!w.geprueft) return "Kreuze an, was auf dein Blatt gehört – dann „Prüfen ✓“. Erlaubt, aber nicht nötig, zählt nie als Fehler.";
+      var soll = sollAlle(a), fehlt = [], zuviel = [];
+      FELDER.concat([["e", "nur das Ergebnis"]]).forEach(function(f){ var k = f[0]; if (soll[k] === "o") return;
+        if (soll[k] === 1 && !w.u[k]) fehlt.push(f[1]); if (soll[k] !== 1 && w.u[k]) zuviel.push(f[1]); });
+      if (!fehlt.length && !zuviel.length) return "<b>Richtig!</b> " + a.ops.map(opName).join(" + ") + ": " + blattKurz(soll) + ".";
+      return "<b>Noch nicht ganz.</b> " + (fehlt.length ? "Es fehlt: " + fehlt.join(", ") + ". " : "") + (zuviel.length ? "Nicht nötig: " + zuviel.join(", ") + ". " : "") + "Tipp: Schau dir den Operator im Reiter 1 an."; },
+    loesen: function(a, w){ var soll = sollAlle(a); FELDER.concat([["e"]]).forEach(function(f){ w.u[f[0]] = soll[f[0]] === 1 ? 1 : 0; }); w.geprueft = true; },
+    loesenText: "Lösung zeigen",
+    presets: VORLAGEN.filter(function(p){ return p.gruppe !== "Nur der Operator"; }),
+    zufall: ausPool,
+    pruefe: function(a, w){ var soll = sollAlle(a);
+      var ok = FELDER.concat([["e"]]).every(function(f){ var k = f[0]; return soll[k] === "o" || (soll[k] === 1) === (w.u[k] === 1); });
+      return ok && w.geprueft && stimmt(a, poolEintrag(a.text)); } },
+
+  { id: "b1", titel: "Verwechslungspaare", art: "blitz",
+    erzeuge: function(st){ var p = zw(PAARE.filter(function(x){ return x.st === st; })), A = analyse(p.a), B = analyse(p.b);
+      function teil(L, X){ var zz = []; X.ops.forEach(function(o){ o.zus.forEach(function(z){ zz.push("„" + h(X.text.slice(z.i, z.e)) + "“"); }); });
+        return "<b>" + L + "</b>: " + X.ops.map(opName).join(" + ") + (zz.length ? " mit " + zz.join(", ") : "") + " → " + blattKurz(sollAlle(X)); }
+      return {frage: "Was ist der Unterschied?<div style='font-size:.85em;font-weight:600;margin-top:.3rem'>A: " + h(p.a) + "<br>B: " + h(p.b) + "</div>",
+        loesung: teil("A", A) + "<br>" + teil("B", B) + "<div style='margin-top:.3rem'>" + p.erkl + "</div>",
+        daten: p, vorfuehren: {trainer: "v1", text: p.b}}; },
+    pruefe: function(p){ var A = analyse(p.a), B = analyse(p.b);
+      return A.ops.map(function(o){ return o.k; }).join(",") === p.oa.join(",") && B.ops.map(function(o){ return o.k; }).join(",") === p.ob.join(",") && code(sollAlle(A)) !== code(sollAlle(B)); } }
+];
+</script>
+
+<script>
+var QUELLE = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;   // unveränderte Seite, als Vorlage zum Speichern
+/* ═════════ Hilfsfunktionen (nicht ändern) ═════════ */
+function zz(a, b){ return a + Math.floor(Math.random() * (b - a + 1)); }          // ganze Zufallszahl a … b
+function zw(liste){ return liste[Math.floor(Math.random() * liste.length)]; }      // zufälliges Element
+function mischen(a){ a = a.slice(); for (var i = a.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function ggT(a, b){ a = Math.abs(a); b = Math.abs(b); while (b){ var t = b; b = a % b; a = t; } return a; }
+function nf(n){ /* Zahl für die Anzeige: Minuszeichen −, Tausender mit schmalem Leerzeichen, Dezimalkomma */
+  var neg = n < 0, s = String(Math.abs(n)).split("."), g = s[0], o = "";
+  while (g.length > 3){ o = " " + g.slice(-3) + o; g = g.slice(0, -3); }
+  return (neg ? "−" : "") + g + o + (s[1] ? "," + s[1] : ""); }
+function bruch(z, n){ return '<span class="bruch"><span>' + z + '</span><span>' + n + '</span></span>'; }
+function v(name){ return '<span class="v">' + name + '</span>'; }                   // Variable kursiv
+function erg(x){ return '<span class="erg">' + x + '</span>'; }                      // Ergebnis doppelt unterstrichen
+function zahl(text){ /* Schülereingabe → Zahl (akzeptiert − und -, Komma, Leerzeichen); sonst null */
+  var s = String(text).replace(/[\s ]/g, "").replace(/[−–]/g, "-").replace(",", ".");
+  return /^-?\d+(\.\d+)?$/.test(s) ? parseFloat(s) : null; }
+
+function marke(text, etikett, nr){ return '<span class="marke m' + (nr || 1) + '"><span>' + text + '</span><small>' + (etikett || "") + '</small></span>'; }   // Wort markieren mit Etikett (Sprachfächer)
+function tabelle(kopf, zeilen){ return '<table class="tabelle"><tr>' + kopf.map(function(k){ return '<th>' + k + '</th>'; }).join("") + '</tr>' + zeilen.map(function(z){ return '<tr>' + z.map(function(c){ return /^\*/.test(c) ? '<td class="hl">' + c.slice(1) + '</td>' : '<td>' + c + '</td>'; }).join("") + '</tr>'; }).join("") + '</table>'; }   // kleine Tabelle; Zelle mit * am Anfang wird markiert
+
+/* ═════════ Motor (nicht ändern) ═════════ */
+function starte(){
+  var STUFEN = [["b", "Basis"], ["e", "Erweitert"], ["k", "Knobeln"]], zustand = {}, aktiv = null;
+  var main = document.getElementById("main"), reiter = document.getElementById("reiter");
+  function el(html){ var d = document.createElement("div"); d.innerHTML = html.trim(); return d.firstChild; }
+  function esc(s){ return String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;"); }
+  function stufenwahl(id){ return '<span class="seg" data-stufen="' + id + '">' + STUFEN.map(function(s, i){ return '<button data-s="' + s[0] + '"' + (i ? "" : ' class="an"') + '>' + s[1] + '</button>'; }).join("") + '</span>'; }
+
+  TRAINER.forEach(function(t, i){
+    var z = zustand[t.id] = {stufe: "b", aufgabe: null, i: 0, schritte: []};
+    reiter.appendChild(el('<button data-ziel="' + t.id + '">' + esc(t.titel) + '</button>'));
+    var sek;
+    if (t.art === "vorfuehrer"){
+      var gruppen = {}; (t.presets || []).forEach(function(p){ (gruppen[p.gruppe] = gruppen[p.gruppe] || []).push(p); });
+      sek = el('<section class="trainer" id="' + t.id + '"><div class="karte"><h2>' + esc(t.titel) + '</h2>' +
+        '<div class="zeile"><input class="eingabe" placeholder="' + esc(t.eingabe.platzhalter) + '" value="' + esc(t.eingabe.beispiel) + '">' +
+        '<button class="primaer" data-a="start">Start</button><button data-a="weiter">Nächster Schritt ▸</button><button data-a="zurueck">◂</button><button data-a="alle">Alles zeigen</button>' +
+        (t.zufall ? stufenwahl(t.id) + '<button data-a="zufall">🎲 Zufall</button>' : "") + '</div>' +
+        Object.keys(gruppen).map(function(g){ return '<div class="zeile"><span class="lbl">' + esc(g) + ':</span>' + gruppen[g].map(function(p){ return '<button class="preset" data-t="' + esc(p.text) + '">' + esc(p.label) + '</button>'; }).join("") + '</div>'; }).join("") +
+        '<div class="buehne"><div><div class="aufgabe"></div><div class="bild"></div><div class="tafelzeilen"></div></div><ol class="erkl"></ol></div><div class="info"></div></div></section>');
+    } else if (t.art === "werkzeug"){
+      var gw = {}; (t.presets || []).forEach(function(p){ (gw[p.gruppe] = gw[p.gruppe] || []).push(p); });
+      sek = el('<section class="trainer" id="' + t.id + '"><div class="karte"><h2>' + esc(t.titel) + '</h2>' +
+        '<div class="zeile"><input class="eingabe" placeholder="' + esc(t.eingabe.platzhalter) + '" value="' + esc(t.eingabe.beispiel) + '">' +
+        '<button class="primaer" data-a="start">Start</button><button data-a="zurueck">◂ Zurück</button><button data-a="neustart">Neu beginnen</button>' +
+        (t.loesen ? '<button data-a="loesen">' + esc(t.loesenText || "Fertig zeigen") + '</button>' : "") +
+        (t.zufall ? stufenwahl(t.id) + '<button data-a="zufall">🎲 Zufall</button>' : "") + '</div>' +
+        Object.keys(gw).map(function(g){ return '<div class="zeile"><span class="lbl">' + esc(g) + ':</span>' + gw[g].map(function(p){ return '<button class="preset" data-t="' + esc(p.text) + '">' + esc(p.label) + '</button>'; }).join("") + '</div>'; }).join("") +
+        '<div class="aufgabe"></div><div class="werkbank"></div><div class="info"></div></div></section>');
+    } else {
+      sek = el('<section class="trainer" id="' + t.id + '"><div class="karte"><h2>' + esc(t.titel) + '</h2>' +
+        '<div class="zeile">' + stufenwahl(t.id) + '<button class="primaer" data-a="neu">Neue Aufgabe</button><button data-a="auf">Aufdecken</button><button data-a="zeigen" hidden>Im Vorführer zeigen ▸</button></div>' +
+        '<div class="frage">Klick auf „Neue Aufgabe“.</div><div class="loesung"></div></div></section>');
+    }
+    main.appendChild(sek);
+    sek.addEventListener("click", function(e){ var wz = e.target.closest("[data-w]"); if (wz && t.art === "werkzeug"){ werk(t, wz.getAttribute("data-w")); return; }
+      var b = e.target.closest("button"); if (!b) return;
+      if (b.parentNode.hasAttribute("data-stufen")){ z.stufe = b.getAttribute("data-s"); b.parentNode.querySelectorAll("button").forEach(function(x){ x.classList.toggle("an", x === b); }); return; }
+      if (b.classList.contains("preset")){ sek.querySelector(".eingabe").value = b.getAttribute("data-t"); start(t); return; }
+      var a = b.getAttribute("data-a"); if (a) aktion(t, a); });
+    if (t.art !== "blitz") sek.querySelector(".eingabe").addEventListener("keydown", function(e){ if (e.key === "Enter") start(t); });
+  });
+
+  function zeige(id){ aktiv = TRAINER.filter(function(t){ return t.id === id; })[0] || TRAINER[0];
+    main.querySelectorAll("section.trainer").forEach(function(s){ s.classList.toggle("aktiv", s.id === aktiv.id); });
+    reiter.querySelectorAll("button").forEach(function(b){ b.classList.toggle("an", b.getAttribute("data-ziel") === aktiv.id); }); }
+  reiter.addEventListener("click", function(e){ var b = e.target.closest("button[data-ziel]"); if (b) zeige(b.getAttribute("data-ziel")); });
+
+  function start(t){ var sek = document.getElementById(t.id), z = zustand[t.id], info = sek.querySelector(".info");
+    var a; try { a = t.parse(sek.querySelector(".eingabe").value); } catch (err){ a = {fehler: "Das kann ich nicht lesen."}; }
+    if (!a || a.fehler){ info.textContent = (a && a.fehler) || "Das kann ich nicht lesen."; info.classList.add("fehler"); return; }
+    info.classList.remove("fehler");
+    if (t.art === "werkzeug"){ z.aufgabe = a; z.w = t.anfang ? t.anfang(a) : {}; z.verlauf = []; z.hinweis = a.hinweis || ""; wMale(t); return; }
+    info.textContent = a.hinweis || "Mit „Nächster Schritt ▸“ (oder →) geht es weiter.";
+    z.aufgabe = a; z.schritte = t.schritte(a); z.i = 0; male(t); }
+  function male(t){ var sek = document.getElementById(t.id), z = zustand[t.id]; if (!z.aufgabe) return;
+    var s = z.schritte.slice(0, z.i + 1), bild = "";
+    s.forEach(function(x){ if (x.bild != null) bild = x.bild; });
+    sek.querySelector(".aufgabe").innerHTML = t.titelVon ? t.titelVon(z.aufgabe) : "";
+    sek.querySelector(".bild").innerHTML = bild;
+    sek.querySelector(".tafelzeilen").innerHTML = s.filter(function(x){ return x.zeile; }).map(function(x){ return "<div>" + x.zeile + "</div>"; }).join("");
+    sek.querySelector(".erkl").innerHTML = s.map(function(x){ return "<li>" + x.erkl + "</li>"; }).join(""); }
+  function wMale(t){ var sek = document.getElementById(t.id), z = zustand[t.id]; if (!z.aufgabe) return;
+    sek.querySelector(".aufgabe").innerHTML = t.titelVon ? t.titelVon(z.aufgabe) : "";
+    sek.querySelector(".werkbank").innerHTML = t.zeichne(z.aufgabe, z.w);
+    sek.querySelector(".info").innerHTML = (t.status ? t.status(z.aufgabe, z.w) : "") || z.hinweis || "";
+    sek.querySelector('[data-a="zurueck"]').disabled = !z.verlauf.length; }
+  function werk(t, wert){ var z = zustand[t.id]; if (!z.aufgabe) return; var vor = JSON.stringify(z.w);
+    if (t.aktion(z.aufgabe, z.w, wert) === false) return; z.verlauf.push(vor); wMale(t); }
+  function aktion(t, a){ var z = zustand[t.id], sek = document.getElementById(t.id);
+    if (t.art === "werkzeug"){
+      if (a === "start") start(t);
+      else if (a === "zurueck" && z.aufgabe && z.verlauf.length){ z.w = JSON.parse(z.verlauf.pop()); wMale(t); }
+      else if (a === "neustart" && z.aufgabe){ z.w = t.anfang ? t.anfang(z.aufgabe) : {}; z.verlauf = []; wMale(t); }
+      else if (a === "loesen" && z.aufgabe && t.loesen){ z.verlauf.push(JSON.stringify(z.w)); t.loesen(z.aufgabe, z.w); wMale(t); }
+      else if ((a === "zufall" || a === "neu") && t.zufall){ sek.querySelector(".eingabe").value = t.zufall(z.stufe); start(t); }
+    } else if (t.art === "vorfuehrer"){
+      if (a === "start") start(t);
+      else if (a === "weiter" && z.aufgabe && z.i < z.schritte.length - 1){ z.i++; male(t); }
+      else if (a === "zurueck" && z.aufgabe && z.i > 0){ z.i--; male(t); }
+      else if (a === "alle" && z.aufgabe){ z.i = z.schritte.length - 1; male(t); }
+      else if ((a === "zufall" || a === "neu") && t.zufall){ sek.querySelector(".eingabe").value = t.zufall(z.stufe); start(t); }
+    } else {
+      if (a === "neu"){ z.aufgabe = t.erzeuge(z.stufe); sek.querySelector(".frage").innerHTML = z.aufgabe.frage; sek.querySelector(".loesung").innerHTML = "";
+        sek.querySelector('[data-a="zeigen"]').hidden = !z.aufgabe.vorfuehren; }
+      else if (a === "auf" && z.aufgabe) sek.querySelector(".loesung").innerHTML = z.aufgabe.loesung;
+      else if (a === "zeigen" && z.aufgabe && z.aufgabe.vorfuehren){ var ziel = TRAINER.filter(function(x){ return x.id === z.aufgabe.vorfuehren.trainer; })[0];
+        if (ziel){ zeige(ziel.id); document.getElementById(ziel.id).querySelector(".eingabe").value = z.aufgabe.vorfuehren.text; start(ziel); window.scrollTo({top: 0, behavior: "smooth"}); } }
+    } }
+
+  /* Kopfleiste und Tasten */
+  var fs = 22; function schrift(d){ fs = Math.max(14, Math.min(40, fs + d)); document.documentElement.style.setProperty("--fs", fs + "px"); }
+  document.getElementById("bKlein").onclick = function(){ schrift(-2); }; document.getElementById("bGross").onclick = function(){ schrift(2); };
+  function tafel(){ document.body.classList.toggle("tafel"); document.getElementById("bTafel").classList.toggle("an"); }
+  function voll(){ if (!document.fullscreenElement){ var r = document.documentElement; (r.requestFullscreen || r.webkitRequestFullscreen || function(){}).call(r); } else if (document.exitFullscreen) document.exitFullscreen(); }
+  document.getElementById("bTafel").onclick = tafel; document.getElementById("bVoll").onclick = voll;
+  document.addEventListener("keydown", function(e){
+    if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.ctrlKey || e.metaKey || e.altKey) return;
+    var k = e.key, t = aktiv; if (!t) return;
+    if (t.art === "werkzeug"){
+      var wz = e.target.closest ? e.target.closest("[data-w]") : null;
+      if ((k === "Enter" || k === " ") && wz && wz.tagName !== "BUTTON"){ e.preventDefault(); werk(t, wz.getAttribute("data-w")); return; }
+      if (k === "ArrowLeft"){ aktion(t, "zurueck"); return; }
+      if (k === "n" || k === "N"){ aktion(t, "zufall"); return; }
+      if (k === "a" || k === "A"){ aktion(t, "loesen"); return; }
+      if (k === "ArrowRight" || k === " " || k === "Enter") return;
+    }
+    if (k === "ArrowRight" || k === " "){ e.preventDefault(); var offen = t.art === "blitz" && zustand[t.id].aufgabe && document.getElementById(t.id).querySelector(".loesung").innerHTML !== "";
+      aktion(t, t.art === "vorfuehrer" ? "weiter" : (zustand[t.id].aufgabe && !offen ? "auf" : "neu")); }
+    else if (k === "ArrowLeft") aktion(t, "zurueck");
+    else if (k === "a" || k === "A") aktion(t, t.art === "vorfuehrer" ? "alle" : "auf");
+    else if (k === "n" || k === "N") aktion(t, t.art === "vorfuehrer" ? "zufall" : "neu");
+    else if (k === "t" || k === "T") tafel(); else if (k === "f" || k === "F") voll();
+    else if (k === "+") schrift(2); else if (k === "-") schrift(-2);
+    else if (/^[1-9]$/.test(k) && TRAINER[+k - 1]) zeige(TRAINER[+k - 1].id); });
+
+  /* Selbsttest beim Laden: Presets lesbar, Zufallsaufgaben und Generatoren je Stufe 300-mal mit pruefe() nachgerechnet */
+  var fehler = [], n = 0;
+  TRAINER.forEach(function(t){
+    try {
+      if (t.art === "werkzeug"){
+        var wpr = function(tx, lab){ var a = t.parse(tx); n++;
+          if (!a || a.fehler){ fehler.push(t.titel + " – " + lab + ": nicht lesbar: " + tx); return false; }
+          var w = t.anfang ? t.anfang(a) : {}; t.zeichne(a, w); if (t.loesen){ t.loesen(a, w); t.zeichne(a, w); }
+          if (t.pruefe && !t.pruefe(a, w)){ fehler.push(t.titel + " – " + lab + ": Prüfung falsch"); return false; } return true; };
+        (t.presets || []).concat([{label: "Beispiel", text: t.eingabe.beispiel}]).forEach(function(p){ wpr(p.text, p.label); });
+        if (t.zufall) STUFEN.forEach(function(s){ for (var i = 0; i < 300; i++) if (!wpr(t.zufall(s[0]), "Zufall " + s[1])) break; });
+      } else if (t.art === "vorfuehrer"){
+        (t.presets || []).concat([{label: "Beispiel", text: t.eingabe.beispiel}]).forEach(function(p){ var a = t.parse(p.text); n++;
+          if (!a || a.fehler) fehler.push(t.titel + " – " + p.label + ": nicht lesbar"); else { t.schritte(a); if (t.pruefe && !t.pruefe(a)) fehler.push(t.titel + " – " + p.label + ": Prüfung falsch"); } });
+        if (t.zufall) STUFEN.forEach(function(s){ for (var i = 0; i < 300; i++){ var tx = t.zufall(s[0]), a = t.parse(tx); n++;
+          if (!a || a.fehler){ fehler.push(t.titel + " – Zufall " + s[1] + ": nicht lesbar: " + tx); break; } t.schritte(a); if (t.pruefe && !t.pruefe(a)){ fehler.push(t.titel + " – Zufall " + s[1] + ": " + tx); break; } } });
+      } else STUFEN.forEach(function(s){ for (var i = 0; i < 300; i++){ var g = t.erzeuge(s[0]); n++;
+        if (!g || !g.frage || !g.loesung || (t.pruefe && !t.pruefe(g.daten))){ fehler.push(t.titel + " – " + s[1] + ": " + String(g && g.frage).replace(/<[^>]+>/g, "")); break; } } });
+    } catch (err){ fehler.push(t.titel + ": Programmfehler – " + err.message); }
+  });
+  var st = document.getElementById("selbsttest");
+  if (fehler.length){ st.className = "fehler"; st.textContent = "⚠ Selbsttest: " + fehler.length + " Problem(e) – " + fehler.slice(0, 3).join(" | ") + " – bitte dem Assistenten melden."; }
+  else st.textContent = "Selbsttest ✓ " + n + " Aufgaben geprüft";
+  document.title = NAME + " – " + THEMA; document.querySelector("header h1").textContent = NAME + " – " + THEMA;
+  zeige(TRAINER[0].id);
+  TRAINER.forEach(function(t){ if (t.art !== "blitz") start(t); });
+}
+
+/* ═════════ Baukasten: Code einlesen, starten, speichern ═════════ */
+(function(){
+  var codeTag = document.getElementById("trainer-code"), meldung = document.getElementById("meldung"), aktuellerCode = "";
+  function bereinigen(c){ return String(c).replace(/^\s*```[a-zA-Z]*\s*\n?/, "").replace(/\n?\s*```\s*$/, "").trim(); }
+  function laufen(code){
+    window.THEMA = undefined; window.TRAINER = undefined; window.NAME = undefined;
+    try { (0, eval)(code + "\n;window.THEMA = (typeof THEMA !== \"undefined\") ? THEMA : window.THEMA; window.TRAINER = (typeof TRAINER !== \"undefined\") ? TRAINER : window.TRAINER; window.NAME = (typeof NAME !== \"undefined\") ? NAME : window.NAME;"); } catch (err){ return "Der Code enthält einen Fehler: " + err.message + ". Bitte diese Meldung an den Assistenten schicken."; }
+    if (!Array.isArray(window.TRAINER) || !window.TRAINER.length) return "Im Code fehlt „var TRAINER = [ … ]“. Bitte den ganzen Code-Block kopieren.";
+    if (typeof window.THEMA !== "string") window.THEMA = "Übung";
+    if (typeof window.NAME !== "string" || !window.NAME) window.NAME = "Trainer";
+    try { starte(); } catch (err){ return "Der Trainer lässt sich nicht starten: " + err.message + ". Bitte diese Meldung an den Assistenten schicken."; }
+    return "";
+  }
+  function speichern(){
+    var sicher = aktuellerCode.replace(/<\/script/gi, "<\\/script");
+    var datei = QUELLE.replace(/<script type="text\/plain" id="trainer-code">[\s\S]*?<\/script>/, function(){ return '<script type="text/plain" id="trainer-code">\n' + sicher + '\n</' + 'script>'; });
+    var name = (String(window.NAME || "Trainer") + "_" + String(window.THEMA || "Thema")).replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/Ä/g, "Ae").replace(/Ö/g, "Oe").replace(/Ü/g, "Ue").replace(/ß/g, "ss").replace(/[^A-Za-z0-9]+/g, "_").replace(/^_|_$/g, "") + ".html";
+    var url = URL.createObjectURL(new Blob([datei], {type: "text/html"})), a = document.createElement("a");
+    a.href = url; a.download = name; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(url); a.remove(); }, 1000);
+  }
+  document.getElementById("bSpeichern").onclick = speichern;
+  var gespeichert = codeTag.textContent.trim();
+  if (gespeichert){
+    aktuellerCode = gespeichert; var f = laufen(gespeichert);
+    if (f){ document.getElementById("main").innerHTML = '<div class="karte"><b>' + f + '</b></div>'; }
+    document.getElementById("tastenhilfe").hidden = false;
+  } else {
+    document.getElementById("baukasten").hidden = false;
+    document.querySelector("header h1").textContent = "Trainer – Baukasten";
+    document.getElementById("bStart").onclick = function(){
+      var code = bereinigen(document.getElementById("codeFeld").value);
+      if (!code){ meldung.textContent = "Bitte zuerst den Code einfügen."; meldung.className = "meldung fehler"; return; }
+      var f = laufen(code);
+      if (f){ meldung.textContent = f; meldung.className = "meldung fehler"; return; }
+      aktuellerCode = code; document.getElementById("baukasten").hidden = true; document.getElementById("tastenhilfe").hidden = false;
+      document.getElementById("bSpeichern").style.display = "inline-block";
+    };
+  }
+})();
+</script>
+</body>
+</html>
