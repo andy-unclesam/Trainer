@@ -431,7 +431,7 @@ var TRAINER = [
     anfang: function(a){ return {u: {w: 0, b: 0, s: 0, z: 0, e: 0}, geprueft: false}; },
     zeichne: function(a, w){ var soll = sollAlle(a), o = markiert(a) + '<div class="zeile" style="margin-top:.5rem">';
       FELDER.concat([["e", "nur das Ergebnis"]]).forEach(function(f){ var k = f[0], an = w.u[k] === 1, st = "";
-        if (w.geprueft){ var ok = soll[k] === "o" || (soll[k] === 1) === an; st = ok ? (an ? "border-color:var(--gruen);background:var(--gruen-bg)" : "") : "border-color:var(--rot);border-style:dashed"; }
+        if (w.geprueft){ var ok = soll[k] === "o" || (soll[k] === 1) === an; st = ok ? (an ? "border-color:var(--gruen);background:var(--gruen-bg);color:var(--ink)" : "") : "border-color:var(--rot);border-style:dashed"; }
         o += '<button data-w="t:' + k + '"' + (an ? ' class="an"' : "") + (st ? ' style="' + st + '"' : "") + '>' + (an ? "☑ " : "☐ ") + f[1] + '</button>'; });
       o += '</div><div class="zeile"><button class="primaer" data-w="pruefen">Prüfen ✓</button></div>';
       if (w.geprueft) o += blattTabelle(soll, "So ist es richtig");
